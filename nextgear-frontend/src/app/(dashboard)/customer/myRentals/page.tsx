@@ -3,7 +3,6 @@
 import { Calendar, BriefcaseBusiness, CheckCircle2, XCircle, AlertCircle, Clock, Package, type LucideIcon, } from "lucide-react";
 import { getEquipmentById } from "@/lib/api/equipments";
 import { getBookingsByUserId } from "@/lib/api/bookings";
-import { getSession } from "@/lib/core/server";
 import { BookingType } from "@/lib/types/bookingType";
 import { EquipmentType } from "@/lib/types/equipmentType";
 import { Card } from "@/components/ui/card";
@@ -113,8 +112,7 @@ const columns = [
 ];
 
 const MyRentalsPage = async () => {
-    const session = await getSession();
-    const bookings: BookingType[] = await getBookingsByUserId(session?.user.id as string);
+    const bookings: BookingType[] = await getBookingsByUserId();
 
     // Fetch equipment details for each booking
     const bookingsWithEquipment = await Promise.all(
