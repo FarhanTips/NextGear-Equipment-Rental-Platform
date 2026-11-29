@@ -336,13 +336,12 @@ app.post("/verified-bookings", verifyToken, verifyCustomer, async (req, res) => 
   res.send({ success: false, msg: "payment verification failed" });
 })
 
-app.get("/rentals/:id", verifyToken, verifyCustomerOrOwner, async (req, res) => {
-  const id = req.params.id;
+app.get("/rentals", verifyToken, verifyCustomerOrOwner, async (req, res) => {
 
   const result = await bookings.find({
     $or: [
-      { "metadata.customerId": id },
-      { "metadata.ownerId": id }
+      { "metadata.customerId": req.user.id },
+      { "metadata.ownerId": req.user.id }
     ]
   }).toArray();
 
