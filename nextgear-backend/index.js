@@ -5,6 +5,7 @@ import express from 'express';
 import cors from 'cors';
 import { MongoClient, ObjectId } from 'mongodb';
 import Stripe from 'stripe';
+import { createRemoteJWKSet, jwtVerify } from 'jose';
 
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
@@ -39,26 +40,66 @@ const bookings = db.collection("bookings");
 
 
 
+// middleware verification
+
+const verifyToken = async (req, res, next) => {
+  const authHeader = req.headers.authorization;
+  // console.log("authHeader:", authHeader);
+  if (!authHeader) {
+    return res.status(401).send({ msg: "No token" });
+  }
+
+  const token = authHeader.split(" ")[1];
+  console.log(token);
+  if (!token || token === "undefined") {
+    return res.status(401).send({ msg: "Falsy token" });
+  }
+
+
+  const JWKS = createRemoteJWKSet(new URL(`${process.env.FRONTEND_URL}/api/auth/jwks`));
+
+  try {
+    const { payload } = await jwtVerify(token, JWKS);
+    console.log(payload);
+    req.user = payload;
+    next();
+  } catch (error) {
+    return res.status(500).send({ msg: "Unauthorized or Server Error" });
+  }
+}
+
+const verifyAdmin = async (req, res, next) => {
+    if (req.user.userRole !== "admin"){
+        return res.status(403).send({ msg: "Forbidden" });
+    }
+    next();
+}
+
+
+
+
 app.get('/', (req, res) => {
   res.send('NextGear Backend is working!')
 })
 
 // users
 
-app.get('/users', async (req, res) => {
+app.get('/users', verifyToken, verifyAdmin, async (req, res) => {
   const result = await users.find({},
-    {projection: {
+    {
+      projection: {
         name: 1,
         email: 1,
         userRole: 1,
         image: 1,
         createdAt: 1,
-      }}).toArray();
+      }
+    }).toArray();
 
   res.send(result);
 });
 
-app.get('/users/:id', async (req, res) => {
+app.get('/users/:id',  async (req, res) => {
   const id = req.params.id;
   const result = await users.findOne(
     { _id: new ObjectId(id) },
@@ -67,7 +108,7 @@ app.get('/users/:id', async (req, res) => {
   res.send(result);
 })
 
-app.patch('/update-userRole/:id', async (req, res) => {
+app.patch('/update-userRole/:id', verifyToken, verifyAdmin, async (req, res) => {
   const id = req.params.id;
 
   const result = await users.updateOne(
@@ -190,12 +231,12 @@ app.patch('/update-equipment/:id', async (req, res) => {
   res.send(result);
 })
 
-app.get('/all-equipments', async (req, res) => {
+app.get('/all-equipments', verifyToken, verifyAdmin, async (req, res) => {
   const result = await equipments.find().toArray();
   res.send(result);
 })
 
-app.patch("/update-equipment-status/:id", async (req, res) => {
+app.patch("/update-equipment-status/:id", verifyToken, verifyAdmin, async (req, res) => {
   const id = req.params.id;
   const result = await equipments.updateOne(
     { _id: new ObjectId(id) },
@@ -225,7 +266,7 @@ app.post('/add-favorite', async (req, res) => {
   res.send(result);
 })
 
-app.get('/my-favorites', async (req, res) => {
+app.get('/my-favorites', verifyToken, async (req, res) => {
   const query = {};
   if (req.query) {
     if (req.query.customerId) {
@@ -299,7 +340,7 @@ app.get("/rentals/:id", async (req, res) => {
   res.send(result);
 });
 
-app.get('/all-rentals', async (req, res) => {
+app.get('/all-rentals', verifyToken, verifyAdmin, async (req, res) => {
   const result = await bookings.find().toArray();
   res.send(result);
 })
