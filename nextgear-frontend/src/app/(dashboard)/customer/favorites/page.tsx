@@ -5,7 +5,6 @@ import { Bookmark, CheckCircle2, Eye, MapPin, Package, Search, XCircle } from "l
 
 import { getEquipmentById } from "@/lib/api/equipments";
 import { getMyFavorites } from "@/lib/api/favorites";
-import { getSession } from "@/lib/core/server";
 import { EquipmentType } from "@/lib/types/equipmentType";
 import { FavoriteType } from "@/lib/types/favoriteType";
 import { RemoveFavoriteDialog } from "./_components/removeFavorite";
@@ -49,8 +48,7 @@ const EquipmentThumb = ({
 );
 
 const FavoritesPage = async () => {
-    const session = await getSession();
-    const myFavorites: FavoriteType[] = await getMyFavorites(`customerId=${session?.user.id}`);
+    const myFavorites: FavoriteType[] = await getMyFavorites();
 
     // Fetch the details of every favorited equipment.
     const favoriteEquipments: EquipmentType[] = (
