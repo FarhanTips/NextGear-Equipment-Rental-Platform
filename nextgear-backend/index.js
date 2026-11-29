@@ -69,10 +69,23 @@ const verifyToken = async (req, res, next) => {
 }
 
 const verifyAdmin = async (req, res, next) => {
-    if (req.user.userRole !== "admin"){
-        return res.status(403).send({ msg: "Forbidden" });
-    }
-    next();
+  if (req.user.userRole !== "admin") {
+    return res.status(403).send({ msg: "Forbidden" });
+  }
+  next();
+}
+const verifyCustomer = async (req, res, next) => {
+  if (req.user.userRole !== "customer") {
+    return res.status(403).send({ msg: "Forbidden" });
+  }
+  next();
+}
+
+const verifyCustomerOrOwner = async (req, res, next) => {
+  if (req.user.userRole !== "customer" && req.user.userRole !== "owner") {
+    return res.status(403).send({ msg: "Forbidden" });
+  }
+  next();
 }
 
 
@@ -99,7 +112,7 @@ app.get('/users', verifyToken, verifyAdmin, async (req, res) => {
   res.send(result);
 });
 
-app.get('/users/:id',  async (req, res) => {
+app.get('/users/:id', async (req, res) => {
   const id = req.params.id;
   const result = await users.findOne(
     { _id: new ObjectId(id) },
@@ -199,9 +212,10 @@ app.get('/equipments', async (req, res) => {
   res.send(result);
 })
 
-app.get('/equipments/:id', async (req, res) => {
+app.get('/equipments/:id', verifyToken, async (req, res) => {
   const id = req.params.id;
-  const result = await equipments.findOne({ _id: new ObjectId(id) });
+  const result = await equipments.findOne(
+    { _id: new ObjectId(id), status: "Approved" });
   // console.log(result);
   if (!result) {
     return res.status(404).send(null);
@@ -251,7 +265,7 @@ app.patch("/update-equipment-status/:id", verifyToken, verifyAdmin, async (req, 
 
 // favorites
 
-app.post('/add-favorite', async (req, res) => {
+app.post('/add-favorite', verifyToken, verifyCustomer, async (req, res) => {
   const data = req.body;
   const existingFav = await favorites.findOne({
     equipmentId: data.equipmentId, customerId: data.customerId,
@@ -266,27 +280,22 @@ app.post('/add-favorite', async (req, res) => {
   res.send(result);
 })
 
-app.get('/my-favorites', verifyToken, async (req, res) => {
-  const query = {};
-  if (req.query) {
-    if (req.query.customerId) {
-      query.customerId = req.query.customerId
-    }
-  }
-  const result = await favorites.find(query).toArray();
+app.get('/my-favorites', verifyToken, verifyCustomer, async (req, res) => {
+
+  const result = await favorites.find({customerId: req.user.id}).toArray();
   // console.log(result)
   res.send(result);
 })
 
-app.delete('/delete-favEquip/:id', async (req, res) => {
+app.delete('/delete-favEquip/:id', verifyToken, verifyCustomer, async (req, res) => {
   const id = req.params.id;
-  const result = await favorites.deleteOne({ _id: new ObjectId(id) });
+  const result = await favorites.deleteOne({ _id: new ObjectId(id), customerId: req.user.id });
   res.send(result);
 })
 
 // bookings
 
-app.post("/verified-bookings", async (req, res) => {
+app.post("/verified-bookings", verifyToken, verifyCustomer, async (req, res) => {
   const { sessionId } = req.body;
   if (!sessionId) {
     return res.send({ success: false, msg: 'Session ID is required' });
@@ -306,7 +315,7 @@ app.post("/verified-bookings", async (req, res) => {
 
     const existingSessionId = await bookings.findOne({ sessionId: sessionId });
     if (existingSessionId) {
-      return res.send({ success: false, msg: "Expired sessionId!" });
+      return res.send({ success: false, msg: "Duplicate sessionId!" });
     }
 
     const bookingData = {
@@ -327,7 +336,7 @@ app.post("/verified-bookings", async (req, res) => {
   res.send({ success: false, msg: "payment verification failed" });
 })
 
-app.get("/rentals/:id", async (req, res) => {
+app.get("/rentals/:id", verifyToken, verifyCustomerOrOwner, async (req, res) => {
   const id = req.params.id;
 
   const result = await bookings.find({
@@ -344,6 +353,7 @@ app.get('/all-rentals', verifyToken, verifyAdmin, async (req, res) => {
   const result = await bookings.find().toArray();
   res.send(result);
 })
+
 
 app.listen(port, () => {
   console.log(`Example app listening on port ${port}`)
