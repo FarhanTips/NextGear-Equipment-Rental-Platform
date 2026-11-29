@@ -24,25 +24,25 @@ export const requireRole = async (role: string) => {
 
 
 export const getJwtToken = async () => {
-    const session = await getSession();
-    if (!session || !session?.user.id) {
-        redirect("/unauthorized");
-    }
     const jwtToken = await auth.api.getToken({
         headers: await headers()
     });
 
-    const token = jwtToken?.token;
-    return token;
+    if (!jwtToken?.token) {
+        redirect("/unauthorized");
+    }
+
+    return jwtToken.token;
 }
 
 
 export const authMutate = async (api: string, method: string, data?: unknown) => {
+    const token = await getJwtToken();
     const res = await fetch(api, {
         method: method,
         headers: {
             "Content-Type": "application/json",
-            // authorization: `Bearer ${token}`
+            authorization: `Bearer ${token}`
         },
         body: data ? JSON.stringify(data) : null,
     });
@@ -54,10 +54,11 @@ export const authMutate = async (api: string, method: string, data?: unknown) =>
 
 
 export const authFetch = async (api: string) => {
+    const token = await getJwtToken();
     const res = await fetch(api, {
-        // headers: {
-        //     authorization: `Bearer ${token}`
-        // }
+        headers: {
+            authorization: `Bearer ${token}`
+        }
     });
     // if (res.status === 401 || res.status === 403) {
     //     redirect("/unauthorized");
