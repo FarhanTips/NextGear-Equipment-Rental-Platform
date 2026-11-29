@@ -22,6 +22,21 @@ export const requireRole = async (role: string) => {
     return session;
 }
 
+
+export const getJwtToken = async () => {
+    const session = await getSession();
+    if (!session || !session?.user.id) {
+        redirect("/unauthorized");
+    }
+    const jwtToken = await auth.api.getToken({
+        headers: await headers()
+    });
+
+    const token = jwtToken?.token;
+    return token;
+}
+
+
 export const authMutate = async (api: string, method: string, data?: unknown) => {
     const res = await fetch(api, {
         method: method,
