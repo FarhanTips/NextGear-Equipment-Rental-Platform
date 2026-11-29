@@ -53,12 +53,17 @@ export const authMutate = async (api: string, method: string, data?: unknown) =>
 }
 
 
-export const authFetch = async (api: string) => {
-    const token = await getJwtToken();
+export const authFetch = async (api: string, isPrivate = true) => {
+    let token: string | undefined;
+
+    if (isPrivate) {
+        token = await getJwtToken();
+    }
+
     const res = await fetch(api, {
-        headers: {
-            authorization: `Bearer ${token}`
-        }
+        headers: token
+            ? { authorization: `Bearer ${token}` }
+            : undefined
     });
     // if (res.status === 401 || res.status === 403) {
     //     redirect("/unauthorized");

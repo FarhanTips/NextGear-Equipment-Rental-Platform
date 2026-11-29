@@ -30,7 +30,11 @@ export const auth = betterAuth({
         }
     },
     plugins: [
-        jwt(),
+        jwt({
+            jwt: {
+                expirationTime: "2m",
+            },
+        }),
     ],
     session: {
         expiresIn: 30 * 60, // 30 minutes
@@ -38,7 +42,7 @@ export const auth = betterAuth({
         cookieCache: {
             enabled: true,
             strategy: "jwt",
-            maxAge:  5 * 60,  // 5 minutes
+            maxAge: 5 * 60,  // 5 minutes
         }
     },
     database: mongodbAdapter(db, {
