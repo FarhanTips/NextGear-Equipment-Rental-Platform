@@ -17,7 +17,8 @@ export default async function PaymentSuccessPage({ searchParams }: PaymentSucces
     const { session_id } = await searchParams
 
     if (!session_id)
-        throw new Error('Please provide a valid session_id (`cs_test_...`)')
+        redirect("/unauthorized")
+        // throw new Error('Please provide a valid session_id (`cs_test_...`)')
 
     const {
         status,

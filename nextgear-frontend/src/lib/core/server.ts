@@ -46,9 +46,10 @@ export const authMutate = async (api: string, method: string, data?: unknown) =>
         },
         body: data ? JSON.stringify(data) : null,
     });
-    // if (res.status === 401 || res.status === 403) {
-    //     redirect("/unauthorized");
-    // }
+
+    if (res.status === 401 || res.status === 403) {
+        redirect("/unauthorized");
+    }
     return res.json();
 }
 
@@ -65,9 +66,10 @@ export const authFetch = async (api: string, isPrivate = true) => {
             ? { authorization: `Bearer ${token}` }
             : undefined
     });
-    // if (res.status === 401 || res.status === 403) {
-    //     redirect("/unauthorized");
-    // }
+
+    if (res.status === 401 || res.status === 403) {
+        redirect("/unauthorized");
+    }
     console.log("res authFetch", res)
     if (res.status === 404) {
         notFound();
