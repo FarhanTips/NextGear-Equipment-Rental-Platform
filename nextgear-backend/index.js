@@ -74,6 +74,14 @@ const verifyAdmin = async (req, res, next) => {
   }
   next();
 }
+
+const verifyOwner = async (req, res, next) => {
+  if (req.user.userRole !== "owner") {
+    return res.status(403).send({ msg: "Forbidden" });
+  }
+  next();
+}
+
 const verifyCustomer = async (req, res, next) => {
   if (req.user.userRole !== "customer") {
     return res.status(403).send({ msg: "Forbidden" });
@@ -83,6 +91,13 @@ const verifyCustomer = async (req, res, next) => {
 
 const verifyCustomerOrOwner = async (req, res, next) => {
   if (req.user.userRole !== "customer" && req.user.userRole !== "owner") {
+    return res.status(403).send({ msg: "Forbidden" });
+  }
+  next();
+}
+
+const verifyOwnerOrAdmin = async (req, res, next) => {
+  if (req.user.userRole !== "owner" && req.user.userRole !== "admin") {
     return res.status(403).send({ msg: "Forbidden" });
   }
   next();
@@ -112,7 +127,7 @@ app.get('/users', verifyToken, verifyAdmin, async (req, res) => {
   res.send(result);
 });
 
-app.get('/users/:id', async (req, res) => {
+app.get('/users/:id', verifyToken, async (req, res) => {
   const id = req.params.id;
   const result = await users.findOne(
     { _id: new ObjectId(id) },
@@ -137,7 +152,7 @@ app.patch('/update-userRole/:id', verifyToken, verifyAdmin, async (req, res) => 
 
 // equipments
 
-app.post('/add-equipment', async (req, res) => {
+app.post('/add-equipment', verifyToken, verifyOwner, async (req, res) => {
   const data = req.body;
   const result = await equipments.insertOne(data);
   res.send(result);
@@ -224,22 +239,29 @@ app.get('/equipments/:id', verifyToken, async (req, res) => {
 })
 
 
-app.get('/owner-equipments/:id', async (req, res) => {
-  const id = req.params.id;
-  const result = await equipments.find({ ownerId: id }).toArray();
+app.get('/owner-equipments', verifyToken, verifyOwner, async (req, res) => {
+  const result = await equipments.find({ ownerId: req.user.id }).toArray();
   res.send(result);
 })
 
-app.delete('/delete-equipment/:id', async (req, res) => {
+app.delete('/delete-equipment/:id', verifyToken, verifyOwnerOrAdmin, async (req, res) => {
   const id = req.params.id;
-  const result = await equipments.deleteOne({ _id: new ObjectId(id) });
+  const query = req.user.userRole === 'admin'
+    ? { _id: new ObjectId(id) }
+    : { _id: new ObjectId(id), ownerId: req.user.id };
+
+  const result = await equipments.deleteOne(query);
   res.send(result);
 })
 
-app.patch('/update-equipment/:id', async (req, res) => {
+app.patch('/update-equipment/:id', verifyToken, verifyOwnerOrAdmin, async (req, res) => {
   const id = req.params.id;
+  const query = req.user.userRole === 'admin'
+    ? { _id: new ObjectId(id) }
+    : { _id: new ObjectId(id), ownerId: req.user.id };
+
   const result = await equipments.updateOne(
-    { _id: new ObjectId(id) },
+    query,
     { $set: req.body }
   );
   res.send(result);
@@ -282,7 +304,7 @@ app.post('/add-favorite', verifyToken, verifyCustomer, async (req, res) => {
 
 app.get('/my-favorites', verifyToken, verifyCustomer, async (req, res) => {
 
-  const result = await favorites.find({customerId: req.user.id}).toArray();
+  const result = await favorites.find({ customerId: req.user.id }).toArray();
   // console.log(result)
   res.send(result);
 })
