@@ -15,8 +15,8 @@ export const getEquipmentById = async (id: string) => {
   return res;
 }
 
-export const getOwnerEquipments = async (ownerId: string) => {
-  const api = `${process.env.NEXT_PUBLIC_API_URL}/owner-equipments/${ownerId}`;
+export const getOwnerEquipments = async () => {
+  const api = `${process.env.NEXT_PUBLIC_API_URL}/owner-equipments`;
   const res = await authFetch(api);
   return res;
 }

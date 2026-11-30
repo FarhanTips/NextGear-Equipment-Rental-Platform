@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { getBookingsByUserId } from "@/lib/api/bookings";
 import { getEquipmentById } from "@/lib/api/equipments";
-import { getSession } from "@/lib/core/server";
 import { BookingType } from "@/lib/types/bookingType";
 import { EquipmentType } from "@/lib/types/equipmentType";
 
@@ -127,8 +126,7 @@ const columns = [
 ];
 
 const OwnerEquipmentRentalPage = async () => {
-    const session = await getSession();
-    const ownerEquipRentals: BookingType[] = await getBookingsByUserId(session?.user.id as string);
+    const ownerEquipRentals: BookingType[] = await getBookingsByUserId();
 
     // Fetch equipment details for each rental
     const rentalsWithEquipment = await Promise.all(
