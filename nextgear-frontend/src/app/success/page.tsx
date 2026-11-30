@@ -3,7 +3,7 @@
 import { verifiedBooking } from '@/lib/actions/bookings'
 import { getSession } from '@/lib/core/server'
 import { stripe } from '@/lib/stripe'
-import { redirect } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 
 
 interface PaymentSuccessPageProps {
@@ -18,7 +18,17 @@ export default async function PaymentSuccessPage({ searchParams }: PaymentSucces
 
     if (!session_id)
         redirect("/unauthorized")
-        // throw new Error('Please provide a valid session_id (`cs_test_...`)')
+    // throw new Error('Please provide a valid session_id (`cs_test_...`)')
+
+    let stripeSession;
+
+    try {
+        stripeSession = await stripe.checkout.sessions.retrieve(session_id as string,{expand: ['line_items', 'payment_intent']});
+
+    } catch (error) {
+        console.log("Stripe session retrieval failed:", error);
+        notFound();
+    }
 
     const {
         status,
@@ -28,15 +38,13 @@ export default async function PaymentSuccessPage({ searchParams }: PaymentSucces
         customer_email,
         amount_total,
         currency
-    } = await stripe.checkout.sessions.retrieve(session_id as string, {
-        expand: ['line_items', 'payment_intent']
-    })
+    } = stripeSession;
 
     if (status === 'open') {
         return redirect('/')
     }
 
-    if (metadata?.customerId !== userSession?.user.id){
+    if (metadata?.customerId !== userSession?.user.id) {
         redirect("/unauthorized")
     }
 

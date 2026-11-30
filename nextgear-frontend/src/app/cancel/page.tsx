@@ -3,7 +3,7 @@
 "use client";
 
 import Link from "next/link";
-import { XCircle, RefreshCw, Home } from "lucide-react";
+import { XCircle, Home } from "lucide-react";
 
 export default function CancelPage() {
     return (
@@ -27,13 +27,6 @@ export default function CancelPage() {
                 {/* Buttons */}
                 <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
 
-                    <Link
-                        href="/"
-                        className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-green-600 text-white font-semibold hover:bg-green-700 transition"
-                    >
-                        <RefreshCw size={18} />
-                        Try Again
-                    </Link>
 
                     <Link
                         href="/"
