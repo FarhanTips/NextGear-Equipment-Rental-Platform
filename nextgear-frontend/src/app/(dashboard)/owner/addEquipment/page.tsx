@@ -377,7 +377,7 @@ const AddEquipmentPage = () => {
                                         Change
                                     </label>
 
-                                    <Input
+                                    <input
                                         id="equipmentImage"
                                         type="file"
                                         accept="image/*"
@@ -401,7 +401,7 @@ const AddEquipmentPage = () => {
                                         <span className="mt-0.5 block text-xs text-stone-500">PNG or JPG · Max 32 MB</span>
                                     </span>
 
-                                    <Input
+                                    <input
                                         id="equipmentImage"
                                         type="file"
                                         accept="image/*"

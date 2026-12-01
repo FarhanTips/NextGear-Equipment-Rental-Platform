@@ -274,7 +274,7 @@ export default function SignUpPage() {
                                     Change
                                 </label>
 
-                                <Input
+                                <input
                                     id="profilePhoto"
                                     type="file"
                                     name="profilePhoto"
@@ -295,7 +295,7 @@ export default function SignUpPage() {
                                     <span className="block text-xs leading-snug font-semibold text-stone-700 sm:text-sm">Click to upload a photo</span>
                                 </span>
 
-                                <Input
+                                <input
                                     id="profilePhoto"
                                     type="file"
                                     name="profilePhoto"

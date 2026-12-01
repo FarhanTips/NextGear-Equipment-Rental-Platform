@@ -386,7 +386,7 @@ const EditEquipmentForm = ({ equipment }: EditEquipmentFormProps) => {
                                 {image ? "Change" : "Replace"}
                             </label>
 
-                            <Input
+                            <input
                                 id="equipmentImage"
                                 type="file"
                                 accept="image/*"
@@ -413,7 +413,7 @@ const EditEquipmentForm = ({ equipment }: EditEquipmentFormProps) => {
                                 </span>
                             </span>
 
-                            <Input
+                            <input
                                 id="equipmentImage"
                                 type="file"
                                 accept="image/*"
