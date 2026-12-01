@@ -105,7 +105,6 @@ const verifyOwnerOrAdmin = async (req, res, next) => {
 
 
 
-
 app.get('/', (req, res) => {
   res.send('NextGear Backend is working!')
 })
@@ -157,6 +156,7 @@ app.post('/add-equipment', verifyToken, verifyOwner, async (req, res) => {
   const result = await equipments.insertOne(data);
   res.send(result);
 })
+
 
 app.get('/equipments', async (req, res) => {
   console.log("req.query", req.query)
@@ -222,8 +222,15 @@ app.get('/equipments', async (req, res) => {
       sortOption = { createdAt: 1 };
     }
   }
-  console.log(query)
-  const result = await equipments.find(query).sort(sortOption).toArray();
+
+  let equipLimit = 0;
+  if (req.query.limit){
+    equipLimit = Number(req.query.limit);
+  }
+
+  console.log("Query",query);
+  const result = await equipments.find(query).sort(sortOption).limit(equipLimit).toArray();
+
   res.send(result);
 })
 
@@ -237,7 +244,6 @@ app.get('/equipments/:id', verifyToken, async (req, res) => {
   }
   res.send(result);
 })
-
 
 app.get('/owner-equipments', verifyToken, verifyOwner, async (req, res) => {
   const result = await equipments.find({ ownerId: req.user.id }).toArray();
