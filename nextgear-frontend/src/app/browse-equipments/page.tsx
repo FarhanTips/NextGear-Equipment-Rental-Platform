@@ -4,7 +4,8 @@ import { getEquipments } from "@/lib/api/equipments";
 import { EquipmentType } from "@/lib/types/equipmentType";
 import EquipmentSearch from "./_components/equipmentSearch";
 import EquipmentFilters from "./_components/equipmentFilters";
-import EquipmentCard from "./_components/equipmentCard";
+import EquipmentCard from "@/components/equipmentCard";
+
 
 interface BrowseEquipmentsPageProps {
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>
@@ -12,6 +13,7 @@ interface BrowseEquipmentsPageProps {
 
 const BrowseEquipmentsPage = async ({ searchParams }: BrowseEquipmentsPageProps) => {
     const queryObject = await searchParams;
+    // console.log("deko",queryObject.toString());
     const query = new URLSearchParams(queryObject as Record<string, string>).toString();
 
     const equipments: EquipmentType[] = await getEquipments(query);
