@@ -26,7 +26,7 @@ const ownerStats = [
 
 const TrustedOwners = () => {
     return (
-        <section className="relative overflow-hidden border-y border-stone-200/70 bg-stone-50/50 py-14 sm:py-16 lg:py-24">
+        <section className="relative overflow-hidden bg-stone-50/50 py-14 sm:py-16 lg:py-24">
             {/* Subtle architectural dot pattern */}
             <div
                 className="pointer-events-none absolute inset-0 bg-[radial-gradient(#d6d3d1_1px,transparent_1px)] [bg-size:24px_24px] opacity-45 mask-[radial-gradient(ellipse_75%_70%_at_50%_50%,#000_40%,transparent_100%)]"

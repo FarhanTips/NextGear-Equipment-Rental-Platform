@@ -7,6 +7,7 @@ import EquipmentFilters from "./_components/equipmentFilters";
 import EquipmentCard from "@/components/equipmentCard";
 
 
+
 interface BrowseEquipmentsPageProps {
     searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }

@@ -4,14 +4,15 @@ import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { getEquipments } from "@/lib/api/equipments";
 import { EquipmentType } from "@/lib/types/equipmentType";
-import EquipmentCard from "@/components/equipmentCard";
+import EquipmentCard from "../equipmentCard";
+
 
 
 const FeaturedEquipment = async () => {
     const equipments: EquipmentType[] = await getEquipments(`limit=6`);
 
     return (
-        <section className="relative overflow-hidden border-y border-stone-100 bg-white py-14 sm:py-16 lg:py-24">
+        <section className="relative overflow-hidden  bg-white py-14 sm:py-16 lg:py-24">
             <div
                 className="pointer-events-none absolute -top-24 -left-20 size-72 rounded-full bg-amber-100/50 blur-3xl sm:size-96"
                 aria-hidden="true"

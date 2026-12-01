@@ -9,7 +9,7 @@ import TrustedOwners from "@/components/Home/trustedOwners";
 
 export default function Home() {
   return (
-    <div>
+    <div className="">
       <Banner></Banner>
       <FeaturedEquipment />
       <PopularCategories />
