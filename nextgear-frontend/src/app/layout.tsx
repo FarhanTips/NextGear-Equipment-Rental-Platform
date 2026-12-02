@@ -28,7 +28,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-screen flex flex-col">
         <NavBar />
-        {children}
+        <main className="flex-1">
+          {children}
+        </main>
+
         <Footer />
         <Toaster />
       </body>
