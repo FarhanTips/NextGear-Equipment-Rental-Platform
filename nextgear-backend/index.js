@@ -407,6 +407,29 @@ app.get('/owner-dashboard-info', verifyToken, verifyOwner, async (req, res) => {
   res.send({ totalEquipments, approvedEquipments, pendingEquipments, totalEarnings, totalBookings });
 })
 
+app.get('/admin-dashboard-info', verifyToken, verifyAdmin, async (req, res) => {
+
+  const totalUsers = await users.countDocuments();
+  const totalCustomers = await users.countDocuments({ userRole: "customer" });
+  const totalOwners = await users.countDocuments({ userRole: "owner" });
+  const totalEquipments = await equipments.countDocuments();
+  const pendingEquipments = await equipments.countDocuments({status: "Pending"});
+
+  const money = await bookings.aggregate([
+    {
+      $group: {
+        _id: null,
+        totalEarnings: { $sum: "$paid_amount" },
+        totalBookings: { $sum: 1 }
+      }
+    }
+  ]).toArray();
+
+  const totalEarnings = money[0]?.totalEarnings ?? 0;
+  const totalBookings = money[0]?.totalBookings ?? 0;
+  res.send({ totalUsers, totalCustomers, totalOwners, totalEquipments, pendingEquipments, totalEarnings, totalBookings });
+})
+
 
 app.listen(port, () => {
   console.log(`Example app listening on port ${port}`)
