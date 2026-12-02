@@ -383,6 +383,31 @@ app.get('/all-rentals', verifyToken, verifyAdmin, async (req, res) => {
 
 
 
+// customer dashboard info
+
+app.get('/customer-dashboard-info', verifyToken, verifyCustomer, async (req, res) => {
+
+  const totalEquipments = await equipments.countDocuments({ status: "Approved" });
+  const totalFavorites = await favorites.countDocuments({ customerId: req.user.id });
+
+  const money = await bookings.aggregate([
+    { $match: { "metadata.customerId": req.user.id } },
+    {
+      $group: {
+        _id: null,
+        totalSpent: { $sum: "$paid_amount" },
+        totalBookings: { $sum: 1 }
+      }
+    }
+  ]).toArray();
+
+  const totalSpent = money[0]?.totalSpent ?? 0;
+  const totalBookings = money[0]?.totalBookings ?? 0;
+  res.send({  totalEquipments, totalFavorites, totalSpent, totalBookings });
+})
+
+
+
 // owner dashboard info
 
 app.get('/owner-dashboard-info', verifyToken, verifyOwner, async (req, res) => {
@@ -407,13 +432,16 @@ app.get('/owner-dashboard-info', verifyToken, verifyOwner, async (req, res) => {
   res.send({ totalEquipments, approvedEquipments, pendingEquipments, totalEarnings, totalBookings });
 })
 
+
+// admin dashboard info
+
 app.get('/admin-dashboard-info', verifyToken, verifyAdmin, async (req, res) => {
 
   const totalUsers = await users.countDocuments();
   const totalCustomers = await users.countDocuments({ userRole: "customer" });
   const totalOwners = await users.countDocuments({ userRole: "owner" });
   const totalEquipments = await equipments.countDocuments();
-  const pendingEquipments = await equipments.countDocuments({status: "Pending"});
+  const pendingEquipments = await equipments.countDocuments({ status: "Pending" });
 
   const money = await bookings.aggregate([
     {
@@ -429,6 +457,7 @@ app.get('/admin-dashboard-info', verifyToken, verifyAdmin, async (req, res) => {
   const totalBookings = money[0]?.totalBookings ?? 0;
   res.send({ totalUsers, totalCustomers, totalOwners, totalEquipments, pendingEquipments, totalEarnings, totalBookings });
 })
+
 
 
 app.listen(port, () => {
