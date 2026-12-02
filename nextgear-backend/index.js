@@ -224,11 +224,11 @@ app.get('/equipments', async (req, res) => {
   }
 
   let equipLimit = 0;
-  if (req.query.limit){
+  if (req.query.limit) {
     equipLimit = Number(req.query.limit);
   }
 
-  console.log("Query",query);
+  console.log("Query", query);
   const result = await equipments.find(query).sort(sortOption).limit(equipLimit).toArray();
 
   res.send(result);
@@ -379,6 +379,32 @@ app.get("/rentals", verifyToken, verifyCustomerOrOwner, async (req, res) => {
 app.get('/all-rentals', verifyToken, verifyAdmin, async (req, res) => {
   const result = await bookings.find().toArray();
   res.send(result);
+})
+
+
+
+// owner dashboard info
+
+app.get('/owner-dashboard-info', verifyToken, verifyOwner, async (req, res) => {
+
+  const totalEquipments = await equipments.countDocuments({ ownerId: req.user.id });
+  const approvedEquipments = await equipments.countDocuments({ ownerId: req.user.id, status: "Approved" })
+  const pendingEquipments = await equipments.countDocuments({ ownerId: req.user.id, status: "Pending" })
+
+  const money = await bookings.aggregate([
+    { $match: { "metadata.ownerId": req.user.id } },
+    {
+      $group: {
+        _id: null,
+        totalEarnings: { $sum: "$paid_amount" },
+        totalBookings: { $sum: 1 }
+      }
+    }
+  ]).toArray();
+
+  const totalEarnings = money[0]?.totalEarnings ?? 0;
+  const totalBookings = money[0]?.totalBookings ?? 0;
+  res.send({ totalEquipments, approvedEquipments, pendingEquipments, totalEarnings, totalBookings });
 })
 
 
