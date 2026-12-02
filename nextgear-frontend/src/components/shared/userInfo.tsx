@@ -3,34 +3,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-    ArrowRight,
-    ChevronDown,
-    CirclePlus,
-    ClipboardList,
-    LogIn,
-    LogOut,
-    Package,
-} from "lucide-react";
-
+import {ArrowRight,ChevronDown,LogIn,LogOut,} from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuGroup,
-    DropdownMenuItem,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import {DropdownMenu,DropdownMenuContent,DropdownMenuGroup,DropdownMenuItem,DropdownMenuSeparator,DropdownMenuTrigger,} from "@/components/ui/dropdown-menu";
 import { Button } from "../ui/button";
 import { toast } from "../ui/toast";
 
-const accountLinks = [
-    { href: "/add-event", label: "List Your Gear", icon: CirclePlus },
-    { href: "/manage-events", label: "My Gear", icon: ClipboardList },
-    { href: "/joined-events", label: "My Rentals", icon: Package },
-];
 
 const UserInfo = () => {
     const router = useRouter();
@@ -155,7 +134,7 @@ const UserInfo = () => {
 
                     {/* Profile Header */}
                     <DropdownMenuGroup>
-                        <div className="relative flex items-center gap-2.5 overflow-hidden rounded-xl bg-linear-to-br from-orange-50 via-white to-amber-50/60 p-2.5 ring-1 ring-orange-100/60 sm:gap-3 sm:p-3">
+                        <div className="relative flex items-center gap-2.5 overflow-hidden rounded-xl bg-linear-to-br from-orange-50 via-white to-amber-50/60 px-2.5 py-0 ring-1 ring-orange-100/60 sm:gap-3 sm:p-3">
                             <div className="absolute -top-8 -right-8 size-24 rounded-full bg-orange-200/20 blur-2xl" />
 
                             <Avatar className="relative size-9 shrink-0 ring-2 ring-white shadow-md sm:size-10">
@@ -187,26 +166,6 @@ const UserInfo = () => {
 
                     <DropdownMenuSeparator className="my-1.5 bg-slate-100/80" />
 
-                    {/* Account Links */}
-                    <DropdownMenuGroup>
-                        {accountLinks.map(({ href, label, icon: Icon }) => (
-                            <DropdownMenuItem
-                                key={href}
-                                className="group cursor-pointer rounded-xl p-0 focus:bg-orange-50"
-                            >
-                                <Link
-                                    href={href}
-                                    className="flex min-h-10 w-full items-center gap-2.5 px-2 py-2 text-xs font-medium text-slate-700 transition-colors duration-200 group-focus:text-orange-700 sm:min-h-11 sm:gap-3 sm:text-sm"
-                                >
-                                    <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-500 ring-1 ring-slate-200/60 transition-all duration-200 group-focus:bg-orange-100 group-focus:text-orange-600 group-focus:ring-orange-200/60 sm:size-8">
-                                        <Icon className="size-3.5 sm:size-4" aria-hidden="true" />
-                                    </span>
-
-                                    {label}
-                                </Link>
-                            </DropdownMenuItem>
-                        ))}
-                    </DropdownMenuGroup>
 
                     {/* Dashboard - Mobile */}
                     <div className="sm:hidden">
@@ -233,7 +192,7 @@ const UserInfo = () => {
                         <DropdownMenuItem
                             variant="destructive"
                             onClick={handleSignOut}
-                            className="group min-h-10 cursor-pointer gap-2.5 rounded-xl px-2 py-2 text-xs font-medium focus:bg-red-50 sm:min-h-11 sm:gap-3 sm:text-sm"
+                            className="group min-h-10 cursor-pointer gap-2.5 rounded-xl px-2 py-0 text-xs font-medium focus:bg-red-50 sm:min-h-11 sm:gap-3 sm:text-sm"
                         >
                             <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-red-50 text-red-500 ring-1 ring-red-100 transition-all duration-200 group-focus:bg-red-100 group-focus:ring-red-200 sm:size-8">
                                 <LogOut className="size-3.5 sm:size-4" aria-hidden="true" />
