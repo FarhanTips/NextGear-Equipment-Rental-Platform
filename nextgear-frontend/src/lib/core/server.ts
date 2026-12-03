@@ -2,10 +2,11 @@
 'use server';
 
 import { headers } from "next/headers";
-import { auth } from "../auth";
 import { notFound, redirect } from "next/navigation";
+import { getAuth } from "../auth";
 
 export const getSession = async () => {
+    const auth = await getAuth();
     const session = await auth.api.getSession({
         headers: await headers()
     })
@@ -23,6 +24,7 @@ export const requireRole = async (role: string) => {
 
 
 export const getJwtToken = async () => {
+    const auth = await getAuth();
     const jwtToken = await auth.api.getToken({
         headers: await headers()
     });
