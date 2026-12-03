@@ -2,11 +2,11 @@ import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins"
-import dns from "node:dns";
+// import dns from "node:dns";
 
-if (process.env.NODE_ENV === "development") {
-    dns.setServers(["8.8.8.8", "8.8.4.4"]);
-}
+// if (process.env.NODE_ENV === "development") {
+//     dns.setServers(["8.8.8.8", "8.8.4.4"]);
+// }
 
 
 const globalForMongo = globalThis as typeof globalThis & {

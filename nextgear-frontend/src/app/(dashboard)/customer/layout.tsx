@@ -1,6 +1,6 @@
 
-import dns from 'node:dns';
-dns.setServers(['8.8.8.8', '8.8.4.4']);
+// import dns from 'node:dns';
+// dns.setServers(['8.8.8.8', '8.8.4.4']);
 import { requireRole } from "@/lib/core/server";
 
 const CustomerLayout = async ({ children }: { children: React.ReactNode }) => {
