@@ -2,34 +2,15 @@ import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins"
-// import dns from "node:dns";
-
-// if (process.env.NODE_ENV === "development") {
-//     dns.setServers(["8.8.8.8", "8.8.4.4"]);
-// }
 
 
-const globalForMongo = globalThis as typeof globalThis & {
-    mongoClientPromise?: Promise<MongoClient>;
-};
+const client = new MongoClient(process.env.MONGODB_URL as string, {
+    maxPoolSize: 10,
+});
 
-const clientPromise =
-    globalForMongo.mongoClientPromise ??=
-        new MongoClient(process.env.MONGODB_URL as string, {
-            serverSelectionTimeoutMS: 10000,
-            connectTimeoutMS: 10000,
-            maxPoolSize: 10,
-            minPoolSize: 0,
-        })
-        .connect()
-        .catch((error) => {
-            globalForMongo.mongoClientPromise = undefined;
-            throw error;
-        });
+const clientPromise = client.connect();
+const db = (await clientPromise).db("NextGear");
 
-const client = await clientPromise;
-
-const db = client.db("NextGear");
 
 export const auth = betterAuth({
     emailAndPassword: {
@@ -74,3 +55,39 @@ export const auth = betterAuth({
         client,
     }),
 });
+
+
+
+// import { betterAuth } from "better-auth";
+// import { MongoClient } from "mongodb";
+// import { mongodbAdapter } from "@better-auth/mongo-adapter";
+
+// const uri = process.env.MONGO_URI;
+
+// if (!uri) {
+//   throw new Error("Missing MONGO_URI environment variable");
+// }
+
+// const client = new MongoClient(uri, {
+//   maxPoolSize: 10,
+// });
+
+// const clientPromise = client.connect();
+
+// const db = (await clientPromise).db("database-name");
+
+// export const auth = betterAuth({
+//   emailAndPassword: {
+//     enabled: true,
+//     autoSignIn: false,
+//   },
+//   socialProviders: {
+//     google: {
+//       clientId: process.env.GOOGLE_CLIENT_ID as string,
+//       clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+//     },
+//   },
+//   database: mongodbAdapter(db, {
+//     client,
+//   }),
+// });
