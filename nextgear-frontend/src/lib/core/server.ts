@@ -24,9 +24,13 @@ export const requireRole = async (role: string) => {
 
 
 export const getJwtToken = async () => {
+    console.log("STEP A: Before getToken");
+
     const jwtToken = await auth.api.getToken({
         headers: await headers()
     });
+
+    console.log("STEP B: After getToken");
 
     if (!jwtToken?.token) {
         redirect("/unauthorized");
