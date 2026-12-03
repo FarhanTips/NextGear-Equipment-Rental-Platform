@@ -128,11 +128,18 @@ app.get('/users', verifyToken, verifyAdmin, async (req, res) => {
 
 app.get('/users/:id', verifyToken, async (req, res) => {
   const id = req.params.id;
+  if (!ObjectId.isValid(id)) {
+    return res.status(404).json(null);
+  }
+
   const result = await users.findOne(
     { _id: new ObjectId(id) },
     { projection: { name: 1, email: 1, image: 1 } }
   );
-  res.send(result);
+  if (!result) {
+    return res.status(404).send(null);
+  }
+  res.json(result);
 })
 
 app.patch('/update-userRole/:id', verifyToken, verifyAdmin, async (req, res) => {
@@ -236,13 +243,17 @@ app.get('/equipments', async (req, res) => {
 
 app.get('/equipments/:id', verifyToken, async (req, res) => {
   const id = req.params.id;
+  if (!ObjectId.isValid(id)) {
+    return res.status(404).json(null);
+  }
+
   const result = await equipments.findOne(
     { _id: new ObjectId(id), status: "Approved" });
   // console.log(result);
   if (!result) {
     return res.status(404).send(null);
   }
-  res.send(result);
+  res.json(result);
 })
 
 app.get('/owner-equipments', verifyToken, verifyOwner, async (req, res) => {
@@ -403,7 +414,7 @@ app.get('/customer-dashboard-info', verifyToken, verifyCustomer, async (req, res
 
   const totalSpent = money[0]?.totalSpent ?? 0;
   const totalBookings = money[0]?.totalBookings ?? 0;
-  res.send({  totalEquipments, totalFavorites, totalSpent, totalBookings });
+  res.send({ totalEquipments, totalFavorites, totalSpent, totalBookings });
 })
 
 
