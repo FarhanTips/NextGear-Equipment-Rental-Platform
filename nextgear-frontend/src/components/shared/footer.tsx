@@ -42,7 +42,6 @@ const linkGroups = [
 
 
 const Footer = () => {
-    const year = new Date().getFullYear();
 
     return (
         <footer className="relative overflow-hidden border-t border-orange-500/20 bg-linear-to-b from-[#241c16] via-[#1e1814] to-[#17120f] text-stone-300">
@@ -105,7 +104,7 @@ const Footer = () => {
                                     className="inline-flex items-center gap-2.5 text-stone-300 transition-colors hover:text-orange-400"
                                 >
                                     <Phone className="size-4 shrink-0 text-orange-400" aria-hidden="true" />
-                                    +880 1700 000 000
+                                    +880 1727 882 930
                                 </a>
                             </li>
                             <li className="inline-flex items-center gap-2.5">
@@ -161,9 +160,9 @@ const Footer = () => {
                 </div>
 
                 {/* Bottom bar */}
-                <div className="flex flex-col gap-4 border-t border-white/10 py-6 text-[11px] sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col items-center gap-4 border-t border-white/10 py-6 text-[11px] sm:flex-row sm:justify-between">
                     <p className="text-stone-400">
-                        © {year} NextGear. All rights reserved.
+                        © 2026 NextGear. All rights reserved.
                     </p>
 
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
