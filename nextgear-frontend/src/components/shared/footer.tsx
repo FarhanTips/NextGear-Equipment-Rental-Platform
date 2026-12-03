@@ -31,10 +31,10 @@ const linkGroups = [
     {
         title: "Support",
         links: [
-            { label: "Contact support", href: "farhanakbor02.com" },
-            { label: "Help center", href: "farhanakbor02.com" },
-            { label: "Safety & trust", href: "farhanakbor02.com" },
-            { label: "Rental terms", href: "farhanakbor02.com" },
+            { label: "Contact support", href: "https://farhanakbor02.com" },
+            { label: "Help center", href: "https://farhanakbor02.com" },
+            { label: "Safety & trust", href: "https://farhanakbor02.com" },
+            { label: "Rental terms", href: "https://farhanakbor02.com" },
             { label: "Secure payments", href: "https://stripe.com" },
         ],
     },
