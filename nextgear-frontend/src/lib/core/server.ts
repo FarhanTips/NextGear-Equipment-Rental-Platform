@@ -75,7 +75,9 @@ export const authFetch = async (api: string, isPrivate = true) => {
         notFound();
     }
     if (!res.ok) {
-        notFound();
+        throw new Error(
+            `API request failed: ${res.status}`
+        );
     }
     return res.json();
 }
