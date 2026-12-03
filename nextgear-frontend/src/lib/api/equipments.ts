@@ -10,14 +10,8 @@ export const getEquipments = async (query="") => {
 }
 
 export const getEquipmentById = async (id: string) => {
-  console.log("STEP 1: Before authFetch");
-
   const api = `${process.env.NEXT_PUBLIC_API_URL}/equipments/${id}`;
-
   const res = await authFetch(api);
-
-  console.log("STEP 2: After authFetch");
-
   return res;
 }
 

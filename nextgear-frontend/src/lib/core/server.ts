@@ -24,13 +24,15 @@ export const requireRole = async (role: string) => {
 
 
 export const getJwtToken = async () => {
-    console.log("STEP A: Before getToken");
-
-    const jwtToken = await auth.api.getToken({
-        headers: await headers()
-    });
-
-    console.log("STEP B: After getToken");
+    const auth = await getAuth();
+    let jwtToken: { token?: string } | null = null;
+    try {
+        jwtToken = await auth.api.getToken({
+            headers: await headers()
+        });
+    } catch {
+        redirect("/unauthorized");
+    }
 
     if (!jwtToken?.token) {
         redirect("/unauthorized");
@@ -53,6 +55,10 @@ export const authMutate = async (api: string, method: string, data?: unknown) =>
 
     if (res.status === 401 || res.status === 403) {
         redirect("/unauthorized");
+    }
+
+    if (!res.ok) {
+        throw new Error(`API mutation failed with status ${res.status} for ${api}`);
     }
     return res.json();
 }
@@ -79,9 +85,7 @@ export const authFetch = async (api: string, isPrivate = true) => {
         notFound();
     }
     if (!res.ok) {
-        throw new Error(
-            `API request failed: ${res.status}`
-        );
+        throw new Error(`API request failed with status ${res.status} for ${api}`);
     }
     return res.json();
 }
