@@ -1,5 +1,4 @@
 
-
 'use server';
 
 import { headers } from "next/headers";
@@ -24,15 +23,9 @@ export const requireRole = async (role: string) => {
 
 
 export const getJwtToken = async () => {
-    const auth = await getAuth();
-    let jwtToken: { token?: string } | null = null;
-    try {
-        jwtToken = await auth.api.getToken({
-            headers: await headers()
-        });
-    } catch {
-        redirect("/unauthorized");
-    }
+    const jwtToken = await auth.api.getToken({
+        headers: await headers()
+    });
 
     if (!jwtToken?.token) {
         redirect("/unauthorized");
