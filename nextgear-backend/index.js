@@ -18,7 +18,12 @@ app.use(cors());
 app.use(express.json());
 
 
-const client = new MongoClient(process.env.MONGODB_URL);
+const client = new MongoClient(process.env.MONGODB_URL, {
+  serverSelectionTimeoutMS: 10000,
+  connectTimeoutMS: 10000,
+  maxPoolSize: 10,
+  minPoolSize: 0,
+});
 
 export async function connectToMongoDB() {
   try {
@@ -27,6 +32,7 @@ export async function connectToMongoDB() {
     return client;
   } catch (err) {
     console.dir(err);
+    throw err;
   }
 }
 
